@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Env
+.env
+.env.*
+!.env.example
+*.local
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Build output
+dist/
+build/
+.expo/
+web-build/
+
+# Native generated
+/ios
+/android
+
+# Conversation dumps / local exports (may contain PII)
+conversations*.json
+elevenlabs_conversations*.json
+*.mp3
+*.wav
+
+# Credentials
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.mobileprovision

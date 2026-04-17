@@ -1,0 +1,73 @@
+{
+  "_note": "Replace each webhook_url placeholder with the URL of the corresponding deployed Pipedream workflow. These URLs are functional credentials — anyone who has them can call the workflow. Never commit real URLs to a public repo.",
+  "tools": [
+    {
+      "name": "get_memory",
+      "description": "Retrieve memories from previous conversations. Call this at the START of every conversation to get context about past sessions.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "webhook_url": "https://<YOUR-GET-MEMORY-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "save_memory",
+      "description": "Save a summary of the current conversation. Call this when the user says goodbye or ends the conversation. Include the main topics discussed, any decisions made, and action items.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "session_name": {
+            "type": "string",
+            "description": "A short descriptive name for this session (e.g., 'Monday Morning Walk', 'Evening Brainstorm', 'Project Planning')"
+          },
+          "summary": {
+            "type": "string",
+            "description": "A 2-3 sentence summary of the conversation including main topics, decisions, and any action items"
+          },
+          "topics": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of topic tags for categorization (e.g., 'work', 'personal', 'ideas', 'technical')"
+          }
+        },
+        "required": ["session_name", "summary"]
+      },
+      "webhook_url": "https://<YOUR-SAVE-MEMORY-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "search_notion",
+      "description": "Search the user's Notion workspace including nested pages and database entries. Returns results ranked by relevance with snippets showing matching content. Use for project notes, meeting summaries, documentation, or any other Notion content.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query — keywords, project names, topics, etc."
+          }
+        },
+        "required": ["query"]
+      },
+      "webhook_url": "https://<YOUR-SEARCH-NOTION-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "read_page",
+      "description": "Read the full content of a specific Notion page. Use after searching to get detailed content, or when the page title is known.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "description": "The Notion page ID (from search results)"
+          },
+          "title": {
+            "type": "string",
+            "description": "The page title to search for (use if the ID is not known)"
+          }
+        },
+        "required": []
+      },
+      "webhook_url": "https://<YOUR-READ-PAGE-WEBHOOK>.m.pipedream.net"
+    }
+  ]
+}
