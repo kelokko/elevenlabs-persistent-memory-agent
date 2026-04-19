@@ -5,6 +5,7 @@ A **voice-first iOS AI assistant** built on the ElevenLabs Conversational AI age
 - **Persistent memory across sessions** via a lightweight Notion-based summary architecture
 - **Custom agentic tools** for workspace actions: semantic search, page read/edit, task tracker
 - **In-conversation web search** via OpenAI
+- **Post-call transcript archiving** with AI-generated summaries via AWS Bedrock
 - **Pipedream-orchestrated webhooks** for every tool call — no backend to run
 - **Post-call continuation in text** via AWS Bedrock (Claude Opus/Sonnet/Haiku) using the voice transcript as message history
 
@@ -60,26 +61,28 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the deeper design notes (why Pipedr
 
 ```
 .
-??? README.md              ? this file
-??? ARCHITECTURE.md        ? design notes
-??? SETUP.md               ? step-by-step deploy guide
-??? .env.example           ? root-level env vars reference
-?
-??? voice-agent-app/       ? React Native iOS app (Expo)
-?   ??? app/               ? Expo Router screens
-?   ??? components/        ? UI components
-?   ??? hooks/             ? useVoiceCall (ElevenLabs session)
-?   ??? lib/               ? storage, Bedrock chat, transcript sync
-?   ??? …
-?
-??? elevenlabs-config/
-?   ??? system_prompt.template.md
-?   ??? tools.template.json   ? webhook URLs as placeholders
-?
-??? pipedream-workflows/
-    ??? README.md
-    ??? search_notion.js      ? the main non-trivial workflow (scored 2-layer search)
-    ??? *.md                  ? per-workflow setup notes
+├── README.md              ← this file
+├── ARCHITECTURE.md        ← design notes
+├── SETUP.md               ← step-by-step deploy guide
+├── TROUBLESHOOTING.md     ← common issues and fixes
+├── .env.example           ← root-level env vars reference
+│
+├── voice-agent-app/       ← React Native iOS app (Expo)
+│   ├── app/               ← Expo Router screens
+│   ├── components/        ← UI components
+│   ├── hooks/             ← useVoiceCall (ElevenLabs session)
+│   ├── lib/               ← storage, Bedrock chat, transcript sync
+│   └── …
+│
+├── elevenlabs-config/
+│   ├── system_prompt.template.md
+│   └── tools.template.json   ← webhook URLs as placeholders
+│
+└── pipedream-workflows/
+    ├── README.md
+    ├── search_notion.js      ← the main non-trivial workflow (scored 2-layer search)
+    ├── post_call_save.md     ← saves full transcripts with AI summaries
+    └── *.md                  ← per-workflow setup notes
 ```
 
 ---

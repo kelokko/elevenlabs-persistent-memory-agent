@@ -27,8 +27,8 @@
           },
           "topics": {
             "type": "array",
-            "items": { "type": "string" },
-            "description": "List of topic tags for categorization (e.g., 'work', 'personal', 'ideas', 'technical')"
+            "items": { "type": "string", "description": "A topic tag for categorization" },
+            "description": "List of topic tags (e.g., 'work', 'personal', 'ideas', 'technical')"
           }
         },
         "required": ["session_name", "summary"]
@@ -36,8 +36,76 @@
       "webhook_url": "https://<YOUR-SAVE-MEMORY-WEBHOOK>.m.pipedream.net"
     },
     {
+      "name": "get_tasks",
+      "description": "Returns all non-completed tasks from the task database. Use to check what's on the user's plate.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "webhook_url": "https://<YOUR-GET-TASKS-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "add_task",
+      "description": "Create a new task in the task database.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The task name/title"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional details about the task"
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority level (e.g., 'High', 'Medium', 'Low')"
+          },
+          "status": {
+            "type": "string",
+            "description": "Initial status — must match your Notion status options (e.g., 'Inbox', 'Not started', 'Now', 'Next')"
+          }
+        },
+        "required": ["name"]
+      },
+      "webhook_url": "https://<YOUR-ADD-TASK-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "update_task",
+      "description": "Update an existing task's status, priority, or description. Use the task_id from get_tasks results.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "The Notion page ID of the task (from get_tasks results)"
+          },
+          "status": {
+            "type": "string",
+            "description": "New status — must match your Notion status options (e.g., 'Done', 'In progress', 'Waiting')"
+          },
+          "priority": {
+            "type": "string",
+            "description": "New priority level"
+          },
+          "description": {
+            "type": "string",
+            "description": "Updated description"
+          },
+          "name": {
+            "type": "string",
+            "description": "Updated task name"
+          }
+        },
+        "required": ["task_id"]
+      },
+      "webhook_url": "https://<YOUR-UPDATE-TASK-WEBHOOK>.m.pipedream.net"
+    },
+    {
       "name": "search_notion",
-      "description": "Search the user's Notion workspace including nested pages and database entries. Returns results ranked by relevance with snippets showing matching content. Use for project notes, meeting summaries, documentation, or any other Notion content.",
+      "description": "Search the user's Notion workspace including nested pages and database entries. Returns results ranked by relevance with snippets showing matching content.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -52,22 +120,85 @@
     },
     {
       "name": "read_page",
-      "description": "Read the full content of a specific Notion page. Use after searching to get detailed content, or when the page title is known.",
+      "description": "Read the full content of a specific Notion page by ID. Use after searching to get detailed content.",
       "parameters": {
         "type": "object",
         "properties": {
           "page_id": {
             "type": "string",
-            "description": "The Notion page ID (from search results)"
-          },
-          "title": {
-            "type": "string",
-            "description": "The page title to search for (use if the ID is not known)"
+            "description": "The Notion page ID (from search results or other tools)"
           }
         },
-        "required": []
+        "required": ["page_id"]
       },
       "webhook_url": "https://<YOUR-READ-PAGE-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "create_page",
+      "description": "Create a new Notion page with optional content.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Page title"
+          },
+          "content": {
+            "type": "string",
+            "description": "Page content (plain text, paragraphs separated by blank lines)"
+          },
+          "parent_page_id": {
+            "type": "string",
+            "description": "Optional parent page ID. If omitted, uses default from env var or workspace root."
+          }
+        },
+        "required": ["title"]
+      },
+      "webhook_url": "https://<YOUR-CREATE-PAGE-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "edit_page",
+      "description": "Append content to an existing Notion page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "description": "The Notion page ID to edit"
+          },
+          "content": {
+            "type": "string",
+            "description": "Content to append (plain text, paragraphs separated by blank lines)"
+          }
+        },
+        "required": ["page_id", "content"]
+      },
+      "webhook_url": "https://<YOUR-EDIT-PAGE-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "search_web",
+      "description": "Search the web for current information. Use for questions about recent events, prices, news, or anything that needs live data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "The search query"
+          }
+        },
+        "required": ["query"]
+      },
+      "webhook_url": "https://<YOUR-SEARCH-WEB-WEBHOOK>.m.pipedream.net"
+    },
+    {
+      "name": "get_last_calls",
+      "description": "Get recent conversation sessions with their summaries. Useful for referencing what was discussed in previous calls.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "webhook_url": "https://<YOUR-GET-LAST-CALLS-WEBHOOK>.m.pipedream.net"
     }
   ]
 }

@@ -12,15 +12,19 @@ Notion API query on the memory DB, sorted by `Date` descending, `page_size: 10`.
 
 ```js
 export default defineComponent({
+  // Optional: remove props if using NOTION_TOKEN env var instead of OAuth
   props: { notion: { type: "app", app: "notion" } },
   async run({ steps, $ }) {
+    // Auth: use env var token OR Pipedream OAuth (env var takes precedence)
+    const token = process.env.NOTION_TOKEN || this.notion?.$auth?.oauth_access_token;
     const dbId = process.env.NOTION_MEMORY_DB_ID;
+
     const res = await fetch(
       `https://api.notion.com/v1/databases/${dbId}/query`,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${this.notion.$auth.oauth_access_token}`,
+          Authorization: `Bearer ${token}`,
           "Notion-Version": "2022-06-28",
           "Content-Type": "application/json",
         },
@@ -32,6 +36,15 @@ export default defineComponent({
     );
     const data = await res.json();
 
+    // Log errors for debugging
+    if (!res.ok) {
+      console.error("Notion API error:", JSON.stringify(data, null, 2));
+      await $.respond({ status: 500, body: { error: data.message || "Notion API error" } });
+      return;
+    }
+
+    // Customize these property names to match YOUR Notion database schema
+    // Common variations: "Session" vs "Entry Title", "Summary" vs "Entry Body"
     const memories = (data.results || []).map((row) => {
       const props = row.properties || {};
       return {
@@ -54,4 +67,9 @@ export default defineComponent({
 
 ## Env vars
 
-- `NOTION_MEMORY_DB_ID` — the Notion database ID for session summaries.
+- `NOTION_MEMORY_DB_ID` — the Notion database ID for session summaries
+- `NOTION_TOKEN` — (optional) Notion integration token. If set, OAuth is not required.
+
+## Customization
+
+If your Notion database uses different property names (e.g., `Entry Title` instead of `Session`), update the property names in the code where indicated.

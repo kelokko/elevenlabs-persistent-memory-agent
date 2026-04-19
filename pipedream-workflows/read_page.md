@@ -8,17 +8,34 @@ Fetches block content of a specific Notion page.
 { "page_id": "<32-char-notion-id>" }
 ```
 
+## Test event
+
+When testing in Pipedream, use this body (replace with a real page ID):
+
+```json
+{
+  "body": {
+    "page_id": "347f28cf-2b67-8192-a34d-f5ac470aeb2b"
+  }
+}
+```
+
 ## Implementation
 
 Call `GET /v1/blocks/{page_id}/children?page_size=100`, extract `rich_text` from each block type, concatenate into a readable string. Optionally follow child blocks recursively (the ElevenLabs agent usually only needs the top-level content).
 
 ```js
 export default defineComponent({
+  // Optional: remove props if using NOTION_TOKEN env var instead of OAuth
   props: { notion: { type: "app", app: "notion" } },
   async run({ steps, $ }) {
-    const pageId =
-      steps.trigger.event.body?.page_id ||
-      steps.trigger.event.query?.page_id;
+    // Auth: use env var token OR Pipedream OAuth (env var takes precedence)
+    const token = process.env.NOTION_TOKEN || this.notion?.$auth?.oauth_access_token;
+
+    // Handle Pipedream test event nesting (body can be nested as body.body)
+    const rawBody = steps.trigger.event.body || {};
+    const body = rawBody.body || rawBody;
+    const pageId = body.page_id || steps.trigger.event.query?.page_id;
 
     if (!pageId) {
       await $.respond({ status: 400, body: { error: "page_id required" } });
@@ -26,7 +43,7 @@ export default defineComponent({
     }
 
     const headers = {
-      Authorization: `Bearer ${this.notion.$auth.oauth_access_token}`,
+      Authorization: `Bearer ${token}`,
       "Notion-Version": "2022-06-28",
     };
 
@@ -35,6 +52,13 @@ export default defineComponent({
       { headers }
     );
     const data = await res.json();
+
+    // Log errors for debugging
+    if (!res.ok) {
+      console.error("Notion API error:", JSON.stringify(data, null, 2));
+      await $.respond({ status: 500, body: { error: data.message || "Notion API error" } });
+      return;
+    }
 
     const textTypes = [
       "paragraph",
@@ -61,3 +85,7 @@ export default defineComponent({
   },
 });
 ```
+
+## Env vars
+
+- `NOTION_TOKEN` — (optional) Notion integration token. If set, OAuth is not required.

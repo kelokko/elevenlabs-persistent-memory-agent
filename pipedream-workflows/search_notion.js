@@ -22,6 +22,7 @@
  */
 
 export default defineComponent({
+  // Optional: remove props if using NOTION_TOKEN env var instead of OAuth
   props: {
     notion: {
       type: "app",
@@ -29,11 +30,21 @@ export default defineComponent({
     },
   },
   async run({ steps, $ }) {
+    // Auth: use env var token OR Pipedream OAuth (env var takes precedence)
+    const token = process.env.NOTION_TOKEN || this.notion?.$auth?.oauth_access_token;
+
     const event = steps.trigger.event || {};
-    const query = event.query || event.body?.query || "";
+    
+    // Handle Pipedream test event nesting (body can be nested as body.body)
+    const rawBody = event.body || {};
+    const body = rawBody.body || rawBody;
+    const query = (typeof body.query === 'string' ? body.query : null) || 
+                  event.query || 
+                  (typeof rawBody.query === 'string' ? rawBody.query : "") || 
+                  "";
 
     const headers = {
-      Authorization: `Bearer ${this.notion.$auth.oauth_access_token}`,
+      Authorization: `Bearer ${token}`,
       "Notion-Version": "2022-06-28",
       "Content-Type": "application/json",
     };

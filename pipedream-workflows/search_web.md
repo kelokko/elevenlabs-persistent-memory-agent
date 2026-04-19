@@ -8,14 +8,27 @@ Performs a web search using OpenAI's responses API with web-search tool enabled,
 { "query": "what's the current price of natural gas in Europe" }
 ```
 
+## Test event
+
+When testing in Pipedream, use this body:
+
+```json
+{
+  "body": {
+    "query": "current weather in Helsinki"
+  }
+}
+```
+
 ## Implementation
 
 ```js
 export default defineComponent({
   async run({ steps, $ }) {
-    const query =
-      steps.trigger.event.body?.query ||
-      steps.trigger.event.query?.query;
+    // Handle Pipedream test event nesting (body can be nested as body.body)
+    const rawBody = steps.trigger.event.body || {};
+    const body = rawBody.body || rawBody;
+    const query = body.query || steps.trigger.event.query?.query;
 
     if (!query) {
       await $.respond({ status: 400, body: { error: "query required" } });
@@ -36,6 +49,14 @@ export default defineComponent({
     });
 
     const data = await res.json();
+
+    // Log errors for debugging
+    if (!res.ok) {
+      console.error("OpenAI API error:", JSON.stringify(data, null, 2));
+      await $.respond({ status: 500, body: { error: data.error?.message || "OpenAI API error" } });
+      return;
+    }
+
     const answer =
       data.output_text ||
       data.output
@@ -52,4 +73,4 @@ export default defineComponent({
 
 ## Env vars
 
-- `OPENAI_API_KEY`
+- `OPENAI_API_KEY` — your OpenAI API key

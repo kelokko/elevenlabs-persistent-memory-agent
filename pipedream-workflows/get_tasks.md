@@ -2,20 +2,28 @@
 
 Returns open tasks from the tasks database.
 
+## Trigger
+
+HTTP webhook, no request body required.
+
 ## Implementation
 
 Query the tasks DB filtered by `Status != "Done"`, sorted by priority then date. Return `name`, `description`, `priority`, `status`, `url`.
 
 ```js
 export default defineComponent({
+  // Optional: remove props if using NOTION_TOKEN env var instead of OAuth
   props: { notion: { type: "app", app: "notion" } },
   async run({ steps, $ }) {
+    // Auth: use env var token OR Pipedream OAuth (env var takes precedence)
+    const token = process.env.NOTION_TOKEN || this.notion?.$auth?.oauth_access_token;
+
     const res = await fetch(
       `https://api.notion.com/v1/databases/${process.env.NOTION_TASKS_DB_ID}/query`,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${this.notion.$auth.oauth_access_token}`,
+          Authorization: `Bearer ${token}`,
           "Notion-Version": "2022-06-28",
           "Content-Type": "application/json",
         },
@@ -26,6 +34,13 @@ export default defineComponent({
       }
     );
     const data = await res.json();
+
+    // Log errors for debugging
+    if (!res.ok) {
+      console.error("Notion API error:", JSON.stringify(data, null, 2));
+      await $.respond({ status: 500, body: { error: data.message || "Notion API error" } });
+      return;
+    }
 
     const tasks = (data.results || []).map((row) => {
       const p = row.properties || {};
@@ -46,4 +61,5 @@ export default defineComponent({
 
 ## Env vars
 
-- `NOTION_TASKS_DB_ID`
+- `NOTION_TASKS_DB_ID` — the Notion database ID for tasks
+- `NOTION_TOKEN` — (optional) Notion integration token. If set, OAuth is not required.
